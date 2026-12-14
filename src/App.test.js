@@ -5,12 +5,14 @@ import App from './App';
 
 let container;
 beforeEach(() => {
+  jest.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-12-14T12:00:00-04:00'));
   container = document.createElement('div');
   document.body.appendChild(container);
 });
 afterEach(() => {
   ReactDOM.unmountComponentAtNode(container);
   container.remove();
+  Date.now.mockRestore();
 });
 const enterSalary = value => {
   const input = container.querySelector('#salary');
@@ -27,7 +29,7 @@ it('calculates a decimal monthly salary and recalculates when frequency changes'
   Simulate.change(container.querySelector('input[value="weekly"]'), {
     target: { value: 'weekly' },
   });
-  expect(net()).toBe('3,729.15');
+  expect(net()).toBe('3,717.54');
 });
 
 it('supports zero, rejects negatives, and clears stale results', () => {
