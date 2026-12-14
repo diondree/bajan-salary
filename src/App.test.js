@@ -56,3 +56,12 @@ it('provides working salary examples and tracked agency links', () => {
     'https://www.dewebgineer.com/'
   );
 });
+
+it('uses the 2027 monthly ceiling on the effective date', () => {
+  Date.now.mockReturnValue(Date.parse('2027-01-01T04:00:00Z'));
+  ReactDOM.render(<App />, container);
+  enterSalary('8000');
+  expect(container.querySelector('.breakdown > div:nth-child(2) strong').textContent).toBe(
+    '− $619.50'
+  );
+});
