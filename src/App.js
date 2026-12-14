@@ -1,5 +1,5 @@
 import React, { Component } from 'react';
-import { getYearlySalary, getYearlyNIS, getTax, returnToFrequency } from './util';
+import { getYearlySalary, getNISContribution, getTax, returnToFrequency } from './util';
 import './App.css';
 
 const periods = [
@@ -46,7 +46,7 @@ class App extends Component {
     const invalid = salary !== '' && (!Number.isFinite(gross) || gross < 0 || gross > 100000000);
     const active = salary !== '' && !invalid;
     const yearly = active ? getYearlySalary(gross, frequency) : 0;
-    const nis = returnToFrequency(getYearlyNIS(yearly), frequency);
+    const nis = getNISContribution(active ? gross : 0, frequency);
     const tax = returnToFrequency(getTax(yearly), frequency);
     const net = active ? gross - nis - tax : 0;
     const period = periods.find(item => item[0] === frequency)[2];
@@ -206,8 +206,8 @@ class App extends Component {
           <div className="assumption-note">
             <span aria-hidden="true">ⓘ</span>
             <p>
-              This estimate uses the calculator’s existing rate assumptions. It does not yet reflect
-              verified 2026 rates.{' '}
+              NIS uses the published 2026 and 2027 ceilings for standard private-sector employees.
+              Income tax still uses the calculator’s legacy assumptions.{' '}
               <a
                 href="#assumptions"
                 onClick={() => {
@@ -266,15 +266,27 @@ class App extends Component {
               <details id="assumptions">
                 <summary>Which rates does this calculator use?</summary>
                 <p>
-                  The existing calculation uses a $25,000 annual allowance, 12.5% tax on the next
-                  $50,000, and 28.5% above that. It estimates NIS at 11.25%, capped at $7,128
-                  annually. Weekly, twice-monthly, and monthly amounts are annualised over 52, 24,
-                  and 12 payments respectively.
+                  The income tax calculation uses a $25,000 annual allowance, 12.5% tax on the
+                  next $50,000, and 28.5% above that. For standard private-sector employees, NIS
+                  and capped levies are estimated at 11% of insurable earnings, plus the 0.25%
+                  Resilience and Regeneration Fund contribution on gross pay.
                 </p>
                 <p>
-                  These are legacy assumptions, not verified current rates. This estimate excludes
-                  additional allowances, credits, and other deductions. Confirm your actual
-                  deductions with your payroll provider.
+                  The 2026 ceilings are $5,360 monthly and $1,238 weekly. The monthly ceiling
+                  increases to $5,450 on January 1, 2027, and the weekly ceiling to $1,258 on
+                  January 4, 2027. Twice-monthly estimates assume two equal payments and use half
+                  the monthly ceiling. The calculator switches automatically on the effective dates
+                  in Barbados. See the{' '}
+                  <a href="https://www.nis.gov.bb/increase-in-earnings-ceiling-2027/">
+                    official NIS announcement
+                  </a>{' '}
+                  and{' '}
+                  <a href="https://www.nis.gov.bb/contribution-rates/">contribution rates</a>.
+                </p>
+                <p>
+                  The income tax assumptions have not been verified against current rates. This estimate
+                  excludes additional allowances, credits, other employee categories and deductions.
+                  Confirm your actual deductions with your payroll provider.
                 </p>
               </details>
             </div>
