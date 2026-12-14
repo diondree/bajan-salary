@@ -1,21 +1,24 @@
 const ALLOWANCE = 25000;
 
-// TODO Use insurable earnings instead
-// You are covered by the NIS up to the first $1219.00 per week or $5280.00 per month.
+// Official NIS contribution rates and earnings ceilings:
+// https://www.nis.gov.bb/contribution-rates/
+// https://www.nis.gov.bb/increase-in-earnings-ceiling-2027/
+const NIS_RATE = 11 / 100;
+const RESILIENCE_RATE = 0.25 / 100;
 const NIS_CEILINGS = {
-  bimonthly: '297.00',
-  monthly: '594.00',
-  weekly: '142.80',
+  2026: { monthly: 5360, weekly: 1238 },
+  2027: { monthly: 5450, weekly: 1258 },
 };
-const NIS_RATE = 11.25 / 100;
+
+// Use Barbados midnight (UTC-4), regardless of the browser's time zone.
+const MONTHLY_2027_START = Date.parse('2027-01-01T00:00:00-04:00');
+const WEEKLY_2027_START = Date.parse('2027-01-04T00:00:00-04:00');
 
 const PAY_FREQUENCIES = {
   bimonthly: 24,
   weekly: 52,
   monthly: 12,
 };
-
-const YEARLYNISCEILING = 7128.0;
 
 function roundTo2(num) {
   return (Math.round(num * 100) / 100).toFixed(2);
@@ -30,21 +33,18 @@ function returnToFrequency(amount, frequency) {
   return amount / PAY_FREQUENCIES[frequency];
 }
 
-// FIXME: Handle Ceiling logic more elegantly
-function getYearlyNIS(salary) {
-  const nis = salary * NIS_RATE;
-  return nis > YEARLYNISCEILING ? YEARLYNISCEILING : nis;
+function getNISCeiling(frequency, date = Date.now()) {
+  if (frequency === 'weekly') {
+    return NIS_CEILINGS[date >= WEEKLY_2027_START ? 2027 : 2026].weekly;
+  }
+  const monthly = NIS_CEILINGS[date >= MONTHLY_2027_START ? 2027 : 2026].monthly;
+  // Twice-monthly estimates assume two equal payments in each month.
+  return frequency === 'bimonthly' ? monthly / 2 : monthly;
 }
 
-function getNIS(initialVal, frequency, salary) {
-  if (Number.isNaN(salary)) {
-    return 'NaN';
-  }
-  const ceiling = NIS_CEILINGS[frequency];
-  if (initialVal < ceiling) {
-    return roundTo2(initialVal);
-  }
-  return ceiling;
+function getNISContribution(salary, frequency, date = Date.now()) {
+  const ceiling = getNISCeiling(frequency, date);
+  return Math.min(salary, ceiling) * NIS_RATE + salary * RESILIENCE_RATE;
 }
 
 function getTax(salary) {
@@ -68,4 +68,4 @@ function getTax(salary) {
   return bracket + remainder;
 }
 
-export { getTax, getYearlyNIS, getNIS, getYearlySalary, returnToFrequency, roundTo2 };
+export { getTax, getNISContribution, getNISCeiling, getYearlySalary, returnToFrequency, roundTo2 };
